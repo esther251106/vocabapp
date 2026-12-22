@@ -4,36 +4,106 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Bienvendo/a a VocabApp</title>
+    <title>VocabApp</title>
 </head>
 
 <body>
-    <!--<header>
-        Pantalla 1 · Bienvenida 
-    </header>-->
     <main>
+        <!-- Pantalla de bienvenida -->
         <section id="bienvenida">
-
             <h1>¡Bienvenido/a a VocabApp!</h1>
-            <p>Pulsa <strong>Ctrl + F10</strong> o espera 
-                <span id="contador">5</span> segundos</p>
+            <p>
+                Pulsa <strong>Ctrl + F10</strong> o espera
+                <span id="contador">5</span> segundos
+            </p>
         </section>
+
+        <!-- Pantalla de acceso -->
         <section id="acceso" hidden>
             <h2>Acceso</h2>
+
             <form id="form-usu">
                 <label for="nom-usu">Nombre de usuario</label>
-                <input type="text" name="nom-usu" id="nom-usu" placeholder="Usuario" >
+                <input type="text" name="nom-usu" id="nom-usu" placeholder="Usuario">
                 <span id="error-usu"></span>
             </form>
         </section>
+
+        <!-- Pantalla de inicio -->
         <section id="inicio" hidden>
             <h2 id="saludo"></h2>
-            <p id="ultima-visita"> </p>
+            <p id="ultima-visita"></p>
+
             <button type="button" id="tarjetas">Tarjetas</button>
         </section>
+
+        <!-- Pantalla de gestión de tarjetas -->
         <section id="pantalla-tarjetas" hidden>
-            <h2>Tarjeras</h2>
-            <button type="button" id="volver-inicio">Volver inicio</button>
+            <h2>Tarjetas</h2>
+
+            <div class="contenedor-tarjetas">
+                <!-- Formulario de creación de tarjetas -->
+                <div class="creacion-tarjetas">
+                    <h3>Crear tarjeta</h3>
+
+                    <form id="form-tarjetas">
+                        <div class="campo">
+                            <label for="palabra">Palabra</label>
+                            <input type="text" id="palabra" name="palabra" placeholder="Ej. house" required>
+                        </div>
+
+                        <div class="campo">
+                            <label for="traduccion">Traducción</label>
+                            <input type="text" id="traduccion" name="traduccion" placeholder="Ej. casa" required>
+                        </div>
+
+                        <div class="campo">
+                            <label for="categoria">Categoría</label>
+                            <select id="categoria" name="categoria" required>
+                                <option value="">-- Elige una categoría --</option>
+                                <option value="Sustantivo">Sustantivo</option>
+                                <option value="Verbo">Verbo</option>
+                                <option value="Adjetivo">Adjetivo</option>
+                                <option value="Expresión">Expresión</option>
+                            </select>
+                        </div>
+
+                        <div class="campo">
+                            <label for="dificultad">Dificultad (1-5)</label>
+                            <input type="text" id="dificultad" name="dificultad" maxlength="1" inputmode="numeric"
+                                pattern="[1-5]" required>
+                        </div>
+
+                        <button type="submit" id="guardar-tarjeta" disabled> Guardar </button>
+                    </form>
+                </div>
+
+                <!-- Listado de tarjetas del usuario -->
+                <div class="listado-tarjetas">
+                    <h3>Mis tarjetas</h3>
+
+                    <p id="cargando-tarjetas" hidden>Cargando tarjetas...</p>
+
+                    <table id="tabla-tarjetas">
+                        <thead>
+                            <tr>
+                                <th scope="col">Palabra</th>
+                                <th scope="col">Traducción</th>
+                                <th scope="col">Categoría</th>
+                                <th scope="col">Dificultad</th>
+                                <th scope="col">Estado</th>
+                            </tr>
+                        </thead>
+                        <tbody id="cuerpo-tabla">
+                        </tbody>
+                    </table>
+
+                    <p>Tarjetas guardadas: <span id="contador-tarjetas">0</span></p>
+                </div>
+
+            </div>
+
+            <button type="button" id="volver-inicio">Atrás</button>
         </section>
     </main>
 
