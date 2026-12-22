@@ -1,13 +1,24 @@
+// PANTALLA BIENVENIDA
 // creamos la variable bienvenida y acceso y seleccionamos contador
 const bienvenida = document.getElementById("bienvenida");
 const acceso = document.getElementById("acceso");
 const contador = document.getElementById("contador");
 // creamos variable para guardar los segundos
 let contadorSeg = Number(contador.textContent);
+
+// PANTALLA ACCESO
 // creamos variables del formulario y el formulario
 const formUsu = document.getElementById("form-usu");
 const nomUsu = document.getElementById("nom-usu");
 const errorUsu = document.getElementById("error-usu");
+
+// PANTALLA INICIO
+//creamos variables de inicio, saludo, ultima-visita y el boton
+const inicio = document.getElementById("inicio");
+const saludo = document.getElementById("saludo");
+const ultimaVisita = document.getElementById("ultima-visita");
+const botonTarjetas = document.getElementById("tarjetas"); 
+
 
 // al pulsat crtl + F10 pasamos al acceso
 document.addEventListener("keydown", function (event) {
@@ -64,9 +75,11 @@ function validarUsuario() {
         errorUsu.textContent =
             "Usa de 5 a 15 caracteres, empieza por una letra e incluye al menos un número. Solo se permiten letras sin acentos, números, puntos y guiones bajos.";
         nomUsu.select();
+        return false;
     } else {
         // si es valido
         errorUsu.textContent = "";
+        return true;
     }
 }
 
@@ -76,5 +89,25 @@ nomUsu.addEventListener("blur", validarUsuario); //sin parentesis pq así se eje
 // al clickar enter (submit)
 formUsu.addEventListener("submit", function(event) {
     event.preventDefault(); // evita q se recarge la página
-    validarUsuario(); // ejecuta la validación q se usa al perder el foco
+    if (validarUsuario()) { // ejecuta la validación q se usa al perder el foco
+        // si es válido muestra inicio
+        inicio.hidden = false;
+        acceso.hidden = true;
+        saludo.textContent = `hola ${nomUsu.value}`;
+       /* ultimaVisita.textContent = `Tú última visita fue`;
+
+        //COOKIES
+        const fechaActual = new Date();
+        const usu = nomUsu.value.toLowerCase();
+        // recuperamos las cookies existentes
+        const cookie = document.cookie;
+        console.log("Antes:", cookie);
+        //creamos la cookie para guardar la última sesión
+        document.cookie = `visita_${usu}=${fechaActual.toISOString()}; path=/`;
+        //combrobamos si se ha guardado
+        console.log("Después: ", document.cookie);
+        */
+    }
 });
+
+//
