@@ -39,6 +39,8 @@ const contadorTarjetas = document.getElementById("contador-tarjetas");
 const tarjetasGuardadas = [];
 // contador de tarjetas pendientes de guardar
 let tarjetasPendientes = 0;
+// guardamos el usuario que ha iniciado sesión
+let usuarioActual = "";
 
 
 // al pulsat crtl + F10 pasamos al acceso
@@ -115,20 +117,61 @@ formUsu.addEventListener("submit", function (event) {
         inicio.hidden = false;
         acceso.hidden = true;
         saludo.textContent = `hola ${nomUsu.value}`;
-        /* ultimaVisita.textContent = `Tú última visita fue`;
- 
-         //COOKIES
-         const fechaActual = new Date();
-         const usu = nomUsu.value.toLowerCase();
-         // recuperamos las cookies existentes
-         const cookie = document.cookie;
-         console.log("Antes:", cookie);
-         //creamos la cookie para guardar la última sesión
-         document.cookie = `visita_${usu}=${fechaActual.toISOString()}; path=/`;
-         //combrobamos si se ha guardado
-         console.log("Después: ", document.cookie);
-         */
     }
+
+    // COOKIES: última visita del usuario
+
+    // pasamos el usuario a minúsculas para que no distinga mayúsculas
+    const usu = nomUsu.value.toLowerCase();
+    // guardamos el usuario para poder acceder a sus tarjetas
+    usuarioActual = usu;
+    // cargamos las tarjetas del usuario que acaba de entrar
+    cargarTarjetasDeCookie();
+    const nomCookie = `visita_${usu}`;
+
+    // buscamos la cookie de este usuario
+    const cookieVisita = document.cookie
+        .split(";")
+        .map(function (cookie) {
+            return cookie.trim();
+        })
+        .find(function (cookie) {
+            return cookie.startsWith(nomCookie + "=");
+        });
+
+    if (cookieVisita) {
+        // obtenemos la fecha de la visita anterior
+        const fechaAnterior = cookieVisita.substring(nomCookie.length + 1);
+        const fecha = new Date(fechaAnterior);
+
+        // preparamos la fecha y la hora con ceros a la izquierda
+        const dia = String(fecha.getDate()).padStart(2, "0");
+        const mes = String(fecha.getMonth() + 1).padStart(2, "0");
+        const año = fecha.getFullYear();
+        const horas = String(fecha.getHours()).padStart(2, "0");
+        const minutos = String(fecha.getMinutes()).padStart(2, "0");
+        const segundos = String(fecha.getSeconds()).padStart(2, "0");
+
+        ultimaVisita.textContent =
+            `Tu última visita fue: ${dia}/${mes}/${año} a las ${horas}:${minutos}:${segundos}`;
+    } else {
+        // si no existe la cookie, es la primera visita
+        ultimaVisita.textContent = "Es tu primera visita";
+    }
+
+    // guardamos la visita actual para la próxima vez
+    const fechaActual = new Date();
+    document.cookie =
+        `${nomCookie}=${fechaActual.toISOString()}; max-age=31536000; path=/; SameSite=Lax`;
+
+    // comprobamos si el navegador ha guardado la cookie
+    const cookieGuardada = document.cookie
+        .split(";")
+        .some(function (cookie) {
+            return cookie.trim().startsWith(nomCookie + "=");
+        });
+
+    console.log("Cookie guardada:", cookieGuardada);
 });
 
 // función funcionamiento botón tarjetas
@@ -295,11 +338,19 @@ async function guardarTarjetaAsync(tarjeta, estado) {
         // añadimos la tarjeta al array
         tarjetasGuardadas.push(tarjeta);
 
-        // cambiamos el estado de la tarjeta
-        estado.textContent = "OK";
+        if (guardarTarjetasEnCookie()) {
+            // si se ha guardado, cambiamos el estado a OK
+            estado.textContent = "OK";
 
-        // actualizamos el contador de tarjetas guardadas
-        contadorTarjetas.textContent = tarjetasGuardadas.length;
+            // actualizamos el contador
+            contadorTarjetas.textContent = tarjetasGuardadas.length;
+        } else {
+            // si no se ha guardado, quitamos la tarjeta del array
+            tarjetasGuardadas.pop();
+
+            // mostramos error en la tabla
+            estado.textContent = "ERROR";
+        }
     }
 
     // restamos una tarjeta pendiente
@@ -340,4 +391,58 @@ async function cargarTarjetas(retardo = false) {
     // ocultamos el mensaje de carga y mostramos la tabla
     cargandoTarjetas.hidden = true;
     tablaTarjetas.hidden = false;
+}
+
+// función para guardar las tarjetas del usuario en una cookie
+function guardarTarjetasEnCookie() {
+    const nomCookie = `tarjetas_${usuarioActual}`;
+
+    // convertimos el array a texto y lo codificamos
+    const tarjetasTexto = JSON.stringify(tarjetasGuardadas);
+    const tarjetasCodificadas = encodeURIComponent(tarjetasTexto);
+
+    // guardamos la cookie durante un año
+    document.cookie =
+        `${nomCookie}=${tarjetasCodificadas}; max-age=31536000; path=/; SameSite=Lax`;
+
+    // comprobamos que la cookie se haya guardado con el valor esperado
+    const cookieGuardada = document.cookie
+        .split(";")
+        .map(function (cookie) {
+            return cookie.trim();
+        })
+        .find(function (cookie) {
+            return cookie.startsWith(nomCookie + "=");
+        });
+
+    return cookieGuardada === `${nomCookie}=${tarjetasCodificadas}`;
+}
+
+// función para recuperar las tarjetas del usuario desde su cookie
+function cargarTarjetasDeCookie() {
+    const nomCookie = `tarjetas_${usuarioActual}`;
+
+    // buscamos la cookie de tarjetas del usuario
+    const cookieTarjetas = document.cookie
+        .split(";")
+        .map(function (cookie) {
+            return cookie.trim();
+        })
+        .find(function (cookie) {
+            return cookie.startsWith(nomCookie + "=");
+        });
+
+    // vaciamos el array antes de cargar las tarjetas del usuario
+    tarjetasGuardadas.length = 0;
+
+    if (cookieTarjetas) {
+        // obtenemos el contenido después del signo =
+        const valor = cookieTarjetas.substring(nomCookie.length + 1);
+
+        // descodificamos el texto y lo convertimos en un array
+        const tarjetas = JSON.parse(decodeURIComponent(valor));
+
+        // añadimos las tarjetas recuperadas al array
+        tarjetasGuardadas.push(...tarjetas);
+    }
 }
